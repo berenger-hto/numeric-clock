@@ -4,12 +4,13 @@ import {useEffect, useState} from "react";
 import {cities, type City} from "@/constants/cities.ts";
 import {useTimeZone} from "@/hooks/useTimeZone.tsx";
 import {convertTZ} from "@/functions/timeZone.ts";
-import {useLocalStorage} from "@/hooks/useLocalStorage.ts";
+import {useCitiesStorage} from "@/hooks/useCitiesStorage.ts";
 import {Clock} from "@/class/Clock.ts";
 import {useFormat} from "@/hooks/useFormat.tsx";
 import {clsx} from "clsx";
 import {toast} from "sonner";
 import {KEY, useCurrentCity} from "@/hooks/useCurrentCity.tsx";
+import {motion} from "motion/react"
 
 interface CardProps {
     city: City
@@ -30,12 +31,12 @@ interface ListProps {
  *
  * Gère:
  * - l'état d'ouverture du panneau d'ajout (`addCity`)
- * - la récupération des villes courantes depuis le stockage local via `useLocalStorage`
+ * - la récupération des villes courantes depuis le stockage local via `useCitiesStorage`
  * - l'ajout d'une classe `no-scroll` sur le body quand le panneau d'ajout est ouvert
  */
 export function Cities() {
     const [addCity, setAddCity] = useState(false)
-    const { get } = useLocalStorage(KEY)
+    const { get } = useCitiesStorage(KEY)
     const registeredCities = get()
     const { currentCity } = useCurrentCity()
 
@@ -46,12 +47,12 @@ export function Cities() {
 
     return <div className={clsx(registeredCities && "border-b", "w-full")}>
         <div className="flex items-center justify-between p-8">
-            <p className="text-[80px] font-bold max-[825px]:text-[50px] max-[560px]:text-[25px]">
+            <p className="text-[80px] font-bold max-[825px]:text-[50px] max-[560px]:text-[22px]">
                 {currentCity}
             </p>
             <Button
                 variant="ghost"
-                className="cursor-pointer text-[18px]"
+                className="cursor-pointer text-[18px] max-[450px]:text-[14px]"
                 onClick={() => setAddCity(prev => !prev)}
             >
                 Ajouter une ville
@@ -86,9 +87,14 @@ function AddCity({ closeCity }: AddCityProps) {
     const close = () => closeCity(false)
     const [search, setSearch] = useState("")
 
-    return <div className="w-full h-full fixed bottom-0 left-0 z-[999] bg-[#00000080]">
+    const motionProperty = {
+        initial: { opacity: 0 },
+        animate: { opacity: 1 },
+    }
+
+    return <motion.div {...motionProperty} className="w-full h-full fixed bottom-0 left-0 z-[999] bg-[#00000080]">
         <div className="m-3 flex items-center justify-end">
-            <X size={30} className="shrink-0 cursor-pointer text-[20px] opacity-60 duration-300 hover:opacity-100" onClick={close} />
+            <X size={30} className="shrink-0 cursor-pointer text-[20px] opacity-70 duration-300 hover:opacity-100 text-white" onClick={close} />
         </div>
         <div className="bg-[#e8e8e8] dark:bg-(--background) flex items-center flex-col overflow-auto" style={{height: "calc(100% - 55px)"}}>
             <div className="mt-6 mb-3">
@@ -115,7 +121,7 @@ function AddCity({ closeCity }: AddCityProps) {
                 </ul>
             </div>
         </div>
-    </div>
+    </motion.div>
 }
 
 /**
@@ -127,12 +133,12 @@ function AddCity({ closeCity }: AddCityProps) {
  *
  * Comportement:
  * - change le fuseau horaire via `useTimeZone`
- * - sauvegarde la ville choisie dans le stockage local via `useLocalStorage`
+ * - sauvegarde la ville choisie dans le stockage local via `useCitiesStorage`
  */
 function List({ close, city }: ListProps) {
     const { changeTimeZone } = useTimeZone()
     const { changeCurrentCity } = useCurrentCity()
-    const { set } = useLocalStorage(KEY)
+    const { set } = useCitiesStorage(KEY)
 
     const handleClick = () => {
         changeTimeZone(city.timeZone)
@@ -161,6 +167,7 @@ function List({ close, city }: ListProps) {
  * - met à jour `cityDay` et `isDay` à intervalle régulier (ici 100ms)
  * - au clic change le fuseau horaire global et affiche une notification
  * - gère l'affichage selon le format (`useFormat`)
+ * - suppression en utilisant le menu contextuel pour afficher le bouton d'effacement
  */
 function Card({ city }: CardProps) {
     const { name, timeZone } = city
@@ -168,7 +175,9 @@ function Card({ city }: CardProps) {
     const { changeTimeZone } = useTimeZone()
     const [cityDay, setCityDay] = useState(new Clock(format, timeZone).dayFormat)
     const [isDay, setIsDay] = useState(new Clock(format, timeZone).isDay)
-    const { changeCurrentCity } = useCurrentCity()
+    const { currentCity, changeCurrentCity } = useCurrentCity()
+    const [showDel, setShowDel] = useState(false)
+    const { remove } = useCitiesStorage()
 
     useEffect(() => {
         const interval = setInterval(() => {
@@ -179,18 +188,39 @@ function Card({ city }: CardProps) {
     }, [format]);
 
     const handleClick = () => {
+        if (currentCity.toLowerCase() === city.name.toLowerCase()) return
         changeTimeZone(timeZone)
         changeCurrentCity(city.name)
         toast.success("Heure changée !")
     }
 
+    const handleRemove = (e: MouseEvent) => {
+        e.stopPropagation()
+        setShowDel(false)
+        remove(city.name)
+        toast.warning(`${city.name} sera retirer de la liste à la prochaine visite`)
+    }
+
     return <div
-        className="flex flex-col gap-16 max-[555px]:gap-8 bg-transparent dark:bg-card border px-8 py-5 rounded-2xl cursor-pointer hover:border-primary transition duration-200"
+        className="relative flex flex-col gap-16 max-[555px]:gap-8 bg-transparent dark:bg-card border px-8 py-5 rounded-2xl cursor-pointer hover:border-primary transition duration-200"
         onClick={handleClick}
-        onContextMenu={e => {
+        onContextMenu={(e) => {
             e.preventDefault()
+            setShowDel(prev => !prev)
         }}
     >
+        {/*Bouton pour supprimer la ville de la liste*/}
+        {showDel &&
+            <div className="absolute top-0 left-0 w-full h-full bg-card rounded-2xl flex items-center justify-center" onClick={() => setShowDel(false)}>
+                <Button
+                    variant="destructive"
+                    className="cursor-pointer scale-120 hover:scale-140 p-4"
+                    onClick={handleRemove}
+                >
+                    Supprimer
+                </Button>
+            </div>
+        }
         <div className="flex items-center justify-between text-[18px]">
             <p className="font-bold">{name}</p>
             <p className="text-primary">{convertTZ(timeZone)}</p>

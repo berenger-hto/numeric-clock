@@ -27,6 +27,12 @@ export function Timer({fullScreen}: TimerProps) {
         window.dispatchEvent(exitFullScreenEvent)
     }
 
+    const timerClass = {
+        duration: "font-bold text-[350px] max-[1500px]:text-[250px] max-[1075px]:text-[180px] max-[825px]:text-[100px] max-[490px]:text-[75px]",
+        separator: "text-[220px] font-bold mx-2 relative -top-12 animate max-[1500px]:text-[120px] max-[1075px]:text-[90px] max-[1075px]:-top-8 max-[825px]:text-[40px] max-[825px]:-top-4",
+        suffix: "font-bold text-[80px] max-[1095px]:text-[50px] max-[490px]:text-[25px]"
+    }
+
     return <div
         className={clsx(
             !fullScreen
@@ -38,13 +44,13 @@ export function Timer({fullScreen}: TimerProps) {
         {/* Affichage principal centré du timer */}
         <div className="flex items-center justify-center">
             <p className="max-[825px]:my-10">
-                <span className="font-bold text-[350px] max-[1500px]:text-[250px] max-[1075px]:text-[180px] max-[825px]:text-[100px] max-[490px]:text-[75px]">{timer.hours}</span>
-                <span className="text-[220px] font-bold mx-2 relative -top-12 animate max-[1500px]:text-[120px] max-[1075px]:text-[90px] max-[1075px]:-top-8 max-[825px]:text-[40px] max-[825px]:-top-4">:</span>
-                <span className="font-bold text-[350px] max-[1500px]:text-[250px] max-[1075px]:text-[180px] max-[825px]:text-[100px] max-[490px]:text-[75px]">{timer.minutes}</span>
-                <span className="text-[220px] font-bold mx-2 relative -top-12 animate max-[1500px]:text-[120px] max-[1075px]:text-[90px] max-[1075px]:-top-8 max-[825px]:text-[40px] max-[825px]:-top-4">:</span>
-                <span className="font-bold text-[350px] max-[1500px]:text-[250px] max-[1075px]:text-[180px] max-[825px]:text-[100px] max-[490px]:text-[75px]">{timer.seconds}</span>
+                <span className={timerClass.duration}>{timer.hours}</span>
+                <span className={timerClass.separator}>:</span>
+                <span className={timerClass.duration}>{timer.minutes}</span>
+                <span className={timerClass.separator}>:</span>
+                <span className={timerClass.duration}>{timer.seconds}</span>
                 {/* Suffixe AM/PM uniquement si la locale est anglaise */}
-                {isEn && <span className="font-bold text-[80px] max-[1095px]:text-[50px] max-[490px]:text-[25px]">{timer.suffix}</span>}
+                {isEn && <span className={timerClass.suffix}>{timer.suffix}</span>}
             </p>
         </div>
 

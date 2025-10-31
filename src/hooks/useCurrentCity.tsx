@@ -1,5 +1,5 @@
 import {createContext, type ReactNode, useContext, useState} from "react";
-import {useLocalStorage} from "@/hooks/useLocalStorage.ts";
+import {useCitiesStorage} from "@/hooks/useCitiesStorage.ts";
 
 interface CityContextType {
     currentCity: string
@@ -17,7 +17,7 @@ export function useCurrentCity() {
 }
 
 export function CurrentCityProvider({ children }: { children: ReactNode }) {
-    const { get } = useLocalStorage(KEY)
+    const { get } = useCitiesStorage(KEY)
     const registeredCities = get()
     const [currentCity, setCurrentCity] = useState(registeredCities ? registeredCities[registeredCities.length - 1].name : "")
 

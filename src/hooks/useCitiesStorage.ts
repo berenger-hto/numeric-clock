@@ -4,9 +4,9 @@ import {useEffect, useState} from "react";
 /**
  * Hook personnalisé pour gérer des données JSON dans localStorage pour une clé donnée.
  * Fournit des helpers pour récupérer, ajouter et réinitialiser les données.
- * @param {string} key - Clé utilisée dans localStorage
+ * @param {string} key - Clé utilisée dans localStorage. "city" par défaut
  */
-export function useLocalStorage(key: string) {
+export function useCitiesStorage(key: string = "city") {
     const [data, setData] = useState(localStorage.getItem(key))
 
     useEffect(() => {
@@ -30,7 +30,29 @@ export function useLocalStorage(key: string) {
         } else localStorage.setItem(key, `[${JSON.stringify(city)}]`)
     }
 
+    /**
+     * Ajoute une pile de ville dans la storage sans verification
+     */
+    const setAll = (cities: City[]) => {
+        localStorage.setItem(key, JSON.stringify(cities))
+    }
+
+    /**
+     * Retirer une ville du storage
+     * Renvoie une erreur si la ville spécifier n'est pas retrouvé dans la storage
+     * @param {string} cityName - Nom de la ville
+     */
+    const remove = (cityName: string) => {
+        const cities = get()
+        if (!cities) return
+        const index = cities.findIndex(c => c.name.toLowerCase() === cityName.toLowerCase())
+        if (index === -1) throw new Error("La ville n'existe pas dans l'espace de stockage")
+        const newCities = cities.filter(c => c.name.toLowerCase() !== cityName.toLowerCase())
+        if (newCities.length === 0) localStorage.setItem(key, "")
+        else setAll(newCities)
+    }
+
     return {
-        set, get
+        set, setAll, get, remove
     }
 }

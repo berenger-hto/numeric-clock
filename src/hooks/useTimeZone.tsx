@@ -1,6 +1,6 @@
 import {createContext, type ReactNode, useContext, useState} from "react";
 import {getBrowserTimeZone} from "@/functions/timeZone.ts";
-import {useLocalStorage} from "@/hooks/useLocalStorage.ts";
+import {useCitiesStorage} from "@/hooks/useCitiesStorage.ts";
 import {KEY} from "@/hooks/useCurrentCity.tsx";
 
 interface TimeZoneContextType {
@@ -21,7 +21,7 @@ export function useTimeZone() {
 }
 
 export function TimeZoneProvider({ children }: { children: ReactNode }) {
-    const { get } = useLocalStorage(KEY)
+    const { get } = useCitiesStorage(KEY)
     const registeredCity = get()
     const [timeZone, setTimeZone] = useState(registeredCity ? registeredCity[registeredCity.length - 1].timeZone : getBrowserTimeZone())
     const changeTimeZone = (timeZone: string) => {

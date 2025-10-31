@@ -6,6 +6,8 @@ import {useEffect} from "react";
 import {TimeZoneProvider} from "@/hooks/useTimeZone.tsx";
 import {FormatContextProvider} from "@/hooks/useFormat.tsx";
 import {CurrentCityProvider} from "@/hooks/useCurrentCity.tsx";
+import {ErrorBoundary} from "react-error-boundary";
+import {Error} from "@/components/ui/Error.tsx";
 
 type TypeMode = "add" | "remove"
 
@@ -23,10 +25,12 @@ function Main() {
     return <App />
 }
 
-render(<TimeZoneProvider>
-    <FormatContextProvider>
-        <CurrentCityProvider>
-            <Main />
-        </CurrentCityProvider>
-    </FormatContextProvider>
-</TimeZoneProvider>, document.getElementById('app')!)
+render(<ErrorBoundary fallback={<Error />}>
+    <TimeZoneProvider>
+        <FormatContextProvider>
+            <CurrentCityProvider>
+                <Main />
+            </CurrentCityProvider>
+        </FormatContextProvider>
+    </TimeZoneProvider>
+</ErrorBoundary>, document.getElementById('app')!)

@@ -8,7 +8,12 @@ function App() {
     const [fullScreen, setFullScreen] = useState(false)
 
     useEffect(() => {
-        const exitFullScreen = () => setFullScreen(false)
+        if (fullScreen) document.documentElement.requestFullscreen()
+        const exitFullScreen = () => {
+            setFullScreen(false)
+            if (fullScreen) document.exitFullscreen()
+        }
+
         window.addEventListener("extfullscreen", exitFullScreen)
         return () => window.removeEventListener("extfullscreen", exitFullScreen)
     }, [fullScreen]);
